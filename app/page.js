@@ -1,11 +1,13 @@
 "use client";
-import { Aladin } from "next/font/google";
+import Link from "next/link";
 import {useState,useEffect} from "react";
+import { useCart } from "./components/CartProvider";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const { addToCart } = useCart();
 
   const filteredProducts = products.filter((product) =>
     product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -35,8 +37,8 @@ export default function Home() {
       {/* Header with Search */}
       <div className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-gray-900">Our Products</h1>
-          <p className="mt-2 text-gray-600">Explore our collection of premium products</p>
+          <h1 className="text-3xl font-bold text-gray-900">Jalpaiguri Society Marketplace</h1>
+          <p className="mt-2 text-gray-600">Shop local products from the society with ease and confidence.</p>
           
           {/* Search Bar */}
           <div className="mt-6">
@@ -91,52 +93,51 @@ export default function Home() {
               {filteredProducts.map((product) => (
                 <div
                   key={product._id}
-                  className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col"
-                > 
-                {/* Product Image */}
-                {product.image && (
-                  <div className="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
-                    <img
-                      src={product.image}
-                      alt={product.title}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                )}
+                  className="overflow-hidden rounded-lg bg-white shadow-md transition hover:shadow-lg flex flex-col"
+                >
+                  <Link href={`/product/${product._id}`} className="group block overflow-hidden">
+                    {product.image && (
+                      <div className="h-48 bg-gray-200 flex items-center justify-center overflow-hidden">
+                        <img
+                          src={product.image}
+                          alt={product.title}
+                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
+                  </Link>
 
-                {/* Product Info */}
-                <div className="p-4 flex-grow flex flex-col">
-                  {/* Category */}
+<div className="p-4 grow flex flex-col">
                   {product.category && (
                     <span className="inline-block text-xs font-semibold text-blue-600 bg-blue-100 rounded-full px-3 py-1 mb-2 w-fit">
                       {product.category}
                     </span>
                   )}
 
-                  {/* Title */}
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
-                    {product.title}
-                  </h3>
+                  <Link href={`/product/${product._id}`} className="block">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2">
+                      {product.title}
+                    </h3>
+                    {product.description && (
+                      <p className="text-sm text-gray-600 mb-4 line-clamp-2 grow">
+                          {product.description}
+                        </p>
+                      )}
+                    </Link>
 
-                  {/* Description */}
-                  {product.description && (
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-2 flex-grow">
-                      {product.description}
-                    </p>
-                  )}
-
-                  {/* Price and Button */}
-                  <div className="flex items-center justify-between mt-auto pt-4 border-t">
-                    <span className="text-2xl font-bold text-gray-900">
-                      ${product.price}
-                    </span>
-                    <button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200">
-                      Add to Cart
-                    </button>
+                    <div className="flex items-center justify-between mt-auto pt-4 border-t">
+                      <span className="text-2xl font-bold text-gray-900">${product.price}</span>
+                      <button
+                        type="button"
+                        onClick={() => addToCart(product)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+                      >
+                        Add to Cart
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
             </div>
           </>
         )}
